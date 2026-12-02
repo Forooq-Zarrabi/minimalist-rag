@@ -1,0 +1,32 @@
+[project]
+name = "minimalist-rag"
+version = "0.1.0"
+description = "A dialogic, source-grounded research synthesis assistant built on Functional Prompt Engineering"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Foroogh Baradaran Zarrabi" }]
+dependencies = [
+    "openai>=1.40",
+    "chromadb>=0.5",
+    "streamlit>=1.37",
+    "pypdf>=4.0",
+    "numpy>=1.26",
+    "rapidfuzz>=3.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[tool.setuptools]
+packages = ["minimalist_rag"]
+
+[tool.setuptools.package-data]
+minimalist_rag = ["prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:chromadb.*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"

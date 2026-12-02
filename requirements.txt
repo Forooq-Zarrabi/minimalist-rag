@@ -1,0 +1,6 @@
+openai>=1.40
+chromadb>=0.5
+streamlit>=1.37
+pypdf>=4.0
+numpy>=1.26
+rapidfuzz>=3.6
