@@ -1,9 +1,0 @@
-Source B: What Students Say About Using AI for Coursework
-
-Surveys of university students consistently find that a majority already use generative AI in their studies, most often to explain difficult concepts, summarise readings and check grammar. Far fewer students report using it to write whole assignments. Many describe a grey zone: they are unsure whether asking a chatbot to restructure a paragraph counts as acceptable support or as misconduct, because rules differ between subjects and are often communicated only in passing.
-
-Students also express a tension that institutions rarely acknowledge. They value the speed and the patient explanations AI tools provide, yet many worry that relying on them is making their own thinking weaker. In interviews, students describe feeling that they understood a topic while reading an AI summary, only to discover later that they could not explain it in their own words.
-
-When asked what would help, students rarely ask for bans. Instead they request clear, consistent guidance about permitted uses, and assessment tasks that feel meaningful enough that outsourcing them would mean missing out on something worthwhile. International students and students working long hours report the greatest pressure to use AI as a shortcut, which suggests that time poverty, not only motivation, shapes how the tools are used.
-
-Taken together, student accounts suggest that the key variable is not whether AI is used but how it is used. Students who use AI to question and test their understanding describe learning gains, while students who use it to produce finished text describe a growing distance from their own work.

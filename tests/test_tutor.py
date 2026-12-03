@@ -73,10 +73,10 @@ def test_valid_turn_passes_move_rules():
 
 
 def test_leakage_detects_long_copied_spans():
-    passage = "A growing group of assessment designers therefore argues that the problem is not cheating but validity."
-    copied = "Remember: a growing group of assessment designers therefore argues that the problem is not cheating."
+    passage = "From this perspective, cognitive friction is not a problem to avoid. Instead, it is a valuable condition."
+    copied = "Remember: from this perspective cognitive friction is not a problem to avoid, instead it is valuable."
     assert find_leakage(copied, [passage])
-    assert not find_leakage("Look again at what source A says about validity. What do you notice?", [passage])
+    assert not find_leakage("Look again at what reading 1 says about friction. What do you notice?", [passage])
 
 
 # --- compliance metrics -------------------------------------------------------
@@ -104,20 +104,20 @@ def test_unknown_condition_rejected(session):
 
 def test_state_block_carries_step_passages_map_and_flag(session):
     state = TutorState()
-    state.concept_map.add_idea("Validity", "the problem is not cheating but validity", "source_a_assessment_redesign")
+    state.concept_map.add_idea("Friction helps creativity", "cognitive friction is not a problem to avoid", "reading_1")
     session.tutor.respond("My favourite football team won on the weekend and I watched the whole match", state)
     system, messages = session.tutor.llm.calls[-1]
     assert "#Discourse Architecture" in system and "#Source Grounding" in system
     assert "CURRENT STEP: 1." in system and "\nOFF_TOPIC: yes\n" in system
     assert "[P1] (" in system
-    assert "#1 [source_a_assessment_redesign] Validity" in system
+    assert "#1 [reading_1] Friction helps creativity" in system
     assert messages[-1]["content"].startswith("My favourite football team")
 
 
 def test_respond_advances_step_and_logs_turn(session):
     session.tutor.llm.reply = "[F-E] How convincing is that quote for your idea?\n[NEXT-STEP: 5]"
     state = TutorState(step=4)
-    turn = session.tutor.respond("My quote for source A is that the problem is not cheating but validity", state)
+    turn = session.tutor.respond("My quote for reading 1 is that cognitive friction is not a problem to avoid", state)
     assert (turn.step_before, turn.step_after) == (4, 5)
     assert turn.reply == "How convincing is that quote for your idea?"
     log = state.log[-1]

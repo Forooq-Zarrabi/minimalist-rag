@@ -1,9 +1,0 @@
-Source C: Cognitive Offloading and the Learning Brain
-
-Cognitive offloading is the use of external tools to reduce the mental effort a task requires. Writing a shopping list, using a calculator and setting phone reminders are everyday examples. Offloading is not harmful in itself; it frees working memory for more demanding work. The concern raised by learning scientists is that generative AI makes it possible to offload not only memory and calculation but judgement, interpretation and argument, which are the very capacities education aims to develop.
-
-Experimental studies suggest that the timing of AI use matters. When learners attempt a problem first and then consult an AI tool, performance on later unaided tests is often maintained. When learners consult the tool before attempting the problem, their immediate output improves but their later unaided performance tends to decline. Researchers describe this as the difference between AI as a sparring partner and AI as a substitute.
-
-A further distinction concerns who stays in control of the reasoning. In autonomous offloading, the learner delegates routine sub-tasks while keeping decisions about meaning and structure. In dependent offloading, the learner accepts the tool's conclusions without evaluating them. Studies of decision fatigue indicate that people slide from the first pattern to the second when they are tired, which suggests that the design of a tool and the conditions of its use matter as much as the tool's capabilities.
-
-These findings imply that AI tools for learning should be designed to keep effortful thinking with the learner. Tools that ask questions, request justifications and withhold ready-made answers may produce slower progress in the moment, but they are more likely to build the durable understanding that learners need once the tool is taken away.

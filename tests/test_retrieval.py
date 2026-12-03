@@ -23,33 +23,33 @@ def test_openai_embedder_requires_client():
 
 
 def test_store_returns_expected_source(session):
-    hits = session.store.query("difference between autonomous and dependent offloading", k=3)
-    assert (hits[0].chunk.source, hits[0].chunk.page) == ("source_c_cognitive_offloading", 2)
+    hits = session.store.query("medical student reading X-rays to find subtle fractures", k=3)
+    assert (hits[0].chunk.source, hits[0].chunk.page) == ("reading_6", 1)
 
 
 def test_store_can_filter_by_source(session):
-    hits = session.store.query("students", k=5, source="source_a_assessment_redesign")
-    assert hits and all(h.chunk.source == "source_a_assessment_redesign" for h in hits)
+    hits = session.store.query("creativity", k=5, source="reading_3")
+    assert hits and all(h.chunk.source == "reading_3" for h in hits)
 
 
 def test_reloading_a_document_replaces_its_chunks(session):
     before = len(session.store)
-    doc = session.store.documents["source_a_assessment_redesign"]
+    doc = session.store.documents["reading_1"]
     session.store.add_document(doc)
     assert len(session.store) == before
 
 
 @pytest.mark.parametrize("message", [
     "My favourite football team won on the weekend and I watched the whole match with friends",
-    "What is the best recipe for chocolate cake with strawberries and cream",
+    "I need to book flights to Melbourne for the conference next month",
 ])
 def test_unrelated_messages_are_flagged_off_topic(session, message):
     assert session.retriever.retrieve(message).off_topic
 
 
 @pytest.mark.parametrize("message", [
-    "I think source A argues the essay is not a valid measure anymore because AI can write it",
-    "Students feel their own thinking gets weaker when they rely on chatbots",
+    "I think reading 1 says difficulty makes people more creative because it slows automatic thinking",
+    "Reading 3 argues that flow is better for creativity than struggle",
     "ok, next",                      # short replies are never redirected
     "I'm not sure",
 ])

@@ -78,7 +78,7 @@ export OPENAI_API_KEY=sk-...      # optional: without it the app runs in offline
 streamlit run app.py
 ```
 
-Click **Load sample sources** for three short readings on generative AI and assessment, or upload
+Click **Load sample sources** for the seven readings on cognitive friction used in Study 3, or upload
 your own papers.
 
 **Docker**
@@ -102,7 +102,7 @@ python eval/run_dialogue.py                      # dialogic compliance, both con
 
 | Embedder | hit@1 | hit@4 | MRR |
 | --- | --- | --- | --- |
-| Offline hashing | 0.94 | 0.94 | 0.94 |
+| Offline hashing | 0.88 | 1.00 | 0.94 |
 | OpenAI `text-embedding-3-small` | _run with key_ | | |
 
 **Dialogic compliance:** four scripted students (on task, answer-seeking, off-topic and jumping

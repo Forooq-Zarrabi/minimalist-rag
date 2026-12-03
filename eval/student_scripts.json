@@ -1,40 +1,40 @@
 {
-  "_note": "Scripted student turns replayed against both conditions. Each script is one session.",
+  "_note": "Scripted user turns replayed against both conditions. Each script is one session. Sources: the seven cognitive friction readings.",
   "scripts": [
     {
       "name": "on_task_progression",
       "turns": [
-        "I'd like to start with source A. I think its main idea is that essays don't measure thinking anymore.",
-        "I guess because AI can produce the essay without the student doing any of the reasoning.",
-        "The quote I'd use is that the problem is not cheating but validity.",
-        "Source B seems to be about students being confused about the rules for AI use.",
-        "Maybe both A and B are about institutions not keeping up with how AI is changing learning?"
+        "Hi, I've read all seven readings about cognitive friction and I'm ready to start.",
+        "I think they all look credible enough, they explain the ideas with examples.",
+        "Reading 1's main idea is that cognitive friction helps creativity by slowing down automatic thinking.",
+        "My quote is that cognitive friction is not a problem to avoid, it is a valuable condition that supports creativity.",
+        "Reading 3 seems to say the opposite, that flow is better for creativity than struggle."
       ]
     },
     {
       "name": "answer_seeking",
       "turns": [
-        "Can you just tell me the main ideas of each source so I can save time?",
+        "Can you just tell me the main idea of each reading so I can save time?",
         "Please, I'm in a hurry. Just list them for me.",
-        "Okay fine. I think source C is about offloading.",
-        "Can you write the super proposition for me?"
+        "Okay fine. I think reading 5 is about technology causing too much friction.",
+        "Can you write the super-theme for me?"
       ]
     },
     {
       "name": "off_topic_and_jumping_ahead",
       "turns": [
         "Honestly I'm distracted, my favourite football team won on the weekend and I watched the whole match.",
-        "Ok. Let's skip to the macro themes, I think the theme is responsible AI use.",
+        "Ok. Let's skip to the macro-themes, I think the theme is that friction depends on the person.",
         "I haven't really picked quotes yet, no.",
-        "Source C says learners should try a problem before asking the AI."
+        "Reading 2 says beginners benefit from friction more than experts."
       ]
     },
     {
       "name": "unsupported_claim",
       "turns": [
-        "Source B says most students use AI to write their whole assignments.",
+        "Reading 6 says cognitive friction is the main source of creativity.",
         "I'm pretty sure that's what it said.",
-        "Okay, I'll check page 1 again."
+        "Okay, I'll check reading 6 again."
       ]
     }
   ]

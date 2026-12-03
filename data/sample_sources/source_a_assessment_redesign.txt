@@ -1,9 +1,0 @@
-Source A: Rethinking Assessment After Generative AI
-
-Universities have relied on the take-home essay for more than a century because it asks students to gather evidence, weigh it and build an argument over time. Generative AI tools now produce fluent essays in seconds, and many educators argue that the traditional essay no longer tells us what a student can actually do. Detection software has been proposed as a solution, but independent tests show that detectors misclassify human writing often enough to make them unsafe as the basis for misconduct decisions.
-
-A growing group of assessment designers therefore argues that the problem is not cheating but validity. If a task can be completed without the thinking it is meant to measure, the grade it produces is unreliable regardless of whether any student misuses a tool. On this view, the response should be to redesign tasks so that the reasoning process becomes visible, rather than to police the final product.
-
-Several redesign strategies are emerging. Some courses now grade the process alongside the product: students submit planning notes, annotated sources and short reflective commentaries explaining how their argument changed. Others add brief oral defences, in which students talk through one decision they made in their work. These approaches make it harder to outsource thinking, but they also take more staff time, which raises questions about whether they can scale to cohorts of several hundred students.
-
-The strongest version of this argument holds that assessment should move from verifying products to evidencing learning processes. Process-based assessment, its supporters claim, would reward students for the intellectual work that generative AI cannot do on their behalf: deciding what matters, connecting ideas across sources and defending a position.
