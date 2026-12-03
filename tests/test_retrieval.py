@@ -63,3 +63,21 @@ def test_nothing_is_off_topic_before_sources_are_loaded(offline_settings, monkey
     empty = build_session(offline_settings)
     retrieval = empty.retriever.retrieve("My favourite football team won the whole match on the weekend")
     assert retrieval.hits == [] and not retrieval.off_topic
+
+
+@pytest.mark.parametrize("message", ["I think reading 1 says difficulty makes people more creative",
+                                     "In Reading_1 the main idea is about creativity"])
+def test_named_reading_comes_first(session, message):
+    retrieval = session.retriever.retrieve(message)
+    assert retrieval.named_sources == ["reading_1"]
+    assert retrieval.hits[0].chunk.source == "reading_1"
+
+
+def test_several_named_readings_are_all_included(session):
+    retrieval = session.retriever.retrieve("Reading 2 and reading 7 both say friction should change over time")
+    assert retrieval.named_sources == ["reading_2", "reading_7"]
+    assert {h.chunk.source for h in retrieval.hits[:4]} >= {"reading_2", "reading_7"}
+
+
+def test_reading_10_is_not_mistaken_for_reading_1(session):
+    assert session.retriever.retrieve("reading 10 is missing").named_sources == []

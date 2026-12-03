@@ -114,7 +114,7 @@ per turn is reported for both. Transcripts and per-turn results are saved to `ev
 
 ## Engineering
 
-- **Tests:** 55 pytest tests covering ingestion, retrieval, off-topic detection, evidence matching, move parsing and Move Rules, compliance metrics, prompt composition and the model client. They run offline with no API calls.
+- **Tests:** 59 pytest tests covering ingestion, retrieval, off-topic detection, evidence matching, move parsing and Move Rules, compliance metrics, prompt composition and the model client. They run offline with no API calls.
 - **CI:** GitHub Actions runs lint, tests, the retrieval evaluation (fails below 85% hit@4), a dialogue smoke test and a Docker build.
 - **Research logging:** each session downloads as JSON, including every turn's moves, step, retrieved passages and relevance scores, off-topic flags, leakage and latency.
 - **Privacy:** sources are held in memory for the session only; nothing is written to disk unless you set a persist directory. Only text sent to the chat and embedding APIs leaves the machine.
