@@ -11,7 +11,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 class RecordingLLM:
     """Returns a scripted reply and records what the tutor sent."""
 
-    def __init__(self, reply: str = "[FOLLOW-UP] Why did you choose that idea?") -> None:
+    def __init__(self, reply: str = "[F-Ex] Why did you choose that idea?") -> None:
         self.reply = reply
         self.calls: list[tuple[str, list[dict]]] = []
 

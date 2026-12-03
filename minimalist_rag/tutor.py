@@ -1,9 +1,9 @@
-"""The dialogic tutor: composes the Functional Prompt Engineering modules with live state.
+"""The dialogic tutor: composes the study prompts with live state and handles each turn.
 
-Each module is a separate prompt file in ``prompts/``. The ``baseline`` condition drops the
-Discourse Architecture module, reproducing the controlled contrast used in the thesis studies.
-Keeping modules separate is also the seam for the multi-agent version, where each module can
-become its own agent.
+``prompts/minimalist`` and ``prompts/baseline`` hold the Minimalist-S3 and Baseline-S3 system
+prompts exactly as used in Study 3, split into their Functional Prompt Engineering modules.
+``prompts/rag_additions`` holds the two modules this app adds, identical in both conditions.
+Keeping modules separate is also the seam for the multi-agent version.
 """
 
 from __future__ import annotations
@@ -20,30 +20,26 @@ from .moves import ParsedTurn, find_leakage, parse_turn
 from .retriever import Retrieval, Retriever
 
 Condition = Literal["minimalist", "baseline"]
+CONDITIONS: tuple[Condition, ...] = ("minimalist", "baseline")
 PROMPT_DIR = Path(__file__).parent / "prompts"
-MODULES: dict[Condition, list[str]] = {
-    "minimalist": ["00_role_and_format", "10_task_steps", "20_discourse_architecture",
-                   "30_adaptive_guidance", "40_source_grounding"],
-    "baseline": ["00_role_and_format", "10_task_steps", "30_adaptive_guidance", "40_source_grounding"],
-}
 TASK_STEPS = [
-    "Selecting main ideas from sources.",
-    "Finding the supporting quotes as evidence.",
-    "Placing ideas and supporting quotes on the concept map.",
-    "Checking the sources and concept map for any revisions.",
-    "Detecting the conceptual connection among source texts.",
-    "Formulating the detected connection under an umbrella term, a macro theme.",
-    "Repeating the process to find the broadest macro themes.",
-    "Revisiting the main ideas under each macro theme.",
-    "Writing the final macro themes on the concept map.",
-    "Reconsidering the whole map and creating a super proposition.",
+    "Locate and review multiple sources related to the research topic.",
+    "Evaluate each source's credibility and relevance.",
+    "Identify the main ideas (themes) in each source.",
+    "Identify supporting quotes for each main idea.",
+    "Place the ideas and supporting quotes on the concept map.",
+    "Review sources and concept map for revisions or gaps.",
+    "Identify conceptual connections among ideas from different sources.",
+    "Group related ideas under an umbrella concept (macro-theme).",
+    "Repeat to find the broadest macro-themes and check their coherence.",
+    "Write the final macro-themes and formulate one super-theme.",
 ]
-OPENING = ParsedTurn(moves=parse_turn(
-    "[ENCOURAGEMENT] Welcome! I'm here to think alongside you while you work across your sources; "
-    "the ideas and the argument will be yours.\n"
-    "[USER-AGENCY] You can start with whichever source you like, and tell me any time you want to change focus.\n"
-    "[INITIATING] Which source would you like to begin with, and what do you see as its main idea?"
-).moves)
+
+
+def load_modules(condition: Condition, prompt_dir: Path = PROMPT_DIR) -> dict[str, str]:
+    """Study prompt modules in file order, then the app's additions."""
+    files = sorted((prompt_dir / condition).glob("*.md")) + sorted((prompt_dir / "rag_additions").glob("*.md"))
+    return {f.stem: f.read_text(encoding="utf-8").strip() for f in files}
 
 
 @dataclass
@@ -63,9 +59,9 @@ class TutorTurn:
     def to_log(self) -> dict:
         return {
             "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
-            "student": self.message,
-            "tutor": self.reply,
-            "moves": [m.tag for m in self.parsed.moves],
+            "user": self.message,
+            "assistant": self.reply,
+            "moves": [m.label for m in self.parsed.moves] if self.parsed.annotated else None,
             "moves_truncated": self.parsed.truncated,
             "step_before": self.step_before,
             "step_after": self.step_after,
@@ -82,29 +78,24 @@ class TutorTurn:
 @dataclass
 class TutorState:
     step: int = 1
-    history: list[dict] = field(default_factory=list)  # chat messages, assistant turns kept tagged
+    history: list[dict] = field(default_factory=list)
     concept_map: ConceptMap = field(default_factory=ConceptMap)
     log: list[dict] = field(default_factory=list)
 
 
 class DialogicTutor:
     def __init__(self, llm: ChatLLM, retriever: Retriever, settings: Settings | None = None,
-                 condition: Condition = "minimalist", assistant_name: str = "Minimalist",
-                 prompt_dir: Path = PROMPT_DIR, history_window: int = 16) -> None:
-        if condition not in MODULES:
-            raise ValueError(f"Unknown condition {condition!r}; use one of {list(MODULES)}")
+                 condition: Condition = "minimalist", prompt_dir: Path = PROMPT_DIR,
+                 history_window: int = 20) -> None:
+        if condition not in CONDITIONS:
+            raise ValueError(f"Unknown condition {condition!r}; use one of {list(CONDITIONS)}")
         self.llm = llm
         self.retriever = retriever
         self.settings = settings or Settings()
         self.condition = condition
+        self.annotated = condition == "minimalist"  # only Minimalist's prompt asks for move annotations
         self.history_window = history_window
-        fmt = {"assistant_name": assistant_name, "max_moves": self.settings.max_moves}
-        self.modules = {name: (prompt_dir / f"{name}.md").read_text(encoding="utf-8").format(**fmt)
-                        for name in MODULES[condition]}
-
-    def start(self, state: TutorState) -> ParsedTurn:
-        state.history.append({"role": "assistant", "content": OPENING.tagged})
-        return OPENING
+        self.modules = load_modules(condition, prompt_dir)
 
     def build_system_prompt(self, state: TutorState, retrieval: Retrieval) -> str:
         passages = "\n".join(
@@ -112,7 +103,7 @@ class DialogicTutor:
             for n, h in enumerate(retrieval.hits, start=1)
         ) or "(no sources loaded)"
         state_block = "\n".join([
-            "# STATE (updated every turn)",
+            "#STATE (updated every turn by the app)",
             f"CURRENT STEP: {state.step}. {TASK_STEPS[state.step - 1]}",
             f"OFF_TOPIC: {'yes' if retrieval.off_topic else 'no'}",
             f"SOURCES: {', '.join(self.retriever.store.sources) or 'none'}",
@@ -125,19 +116,20 @@ class DialogicTutor:
 
     def respond(self, message: str, state: TutorState) -> TutorTurn:
         started = time.perf_counter()
-        last_tutor = next((m["content"] for m in reversed(state.history) if m["role"] == "assistant"), "")
-        retrieval = self.retriever.retrieve(message, context=parse_turn(last_tutor).text)
+        last_reply = next((m["content"] for m in reversed(state.history) if m["role"] == "assistant"), "")
+        context = parse_turn(last_reply, None, self.annotated).text
+        retrieval = self.retriever.retrieve(message, context=context)
         system = self.build_system_prompt(state, retrieval)
         recent = state.history[-self.history_window:]
         raw = self.llm.complete(system, [*recent, {"role": "user", "content": message}])
 
-        parsed = parse_turn(raw, self.settings.max_moves)
+        parsed = parse_turn(raw, self.settings.max_moves if self.annotated else None, self.annotated)
         step_before = state.step
         if parsed.next_step and 1 <= parsed.next_step <= len(TASK_STEPS):
             state.step = parsed.next_step
         leaks = find_leakage(parsed.text, [h.chunk.text for h in retrieval.hits])
 
-        state.history += [{"role": "user", "content": message}, {"role": "assistant", "content": parsed.tagged}]
+        state.history += [{"role": "user", "content": message}, {"role": "assistant", "content": parsed.raw}]
         turn = TutorTurn(message, parsed, retrieval, step_before, state.step, leaks,
                          time.perf_counter() - started)
         state.log.append(turn.to_log())

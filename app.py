@@ -26,7 +26,6 @@ BADGE = {"verbatim": "✅", "close": "🟡", "not_found": "❌"}
 def new_session(api_key: str, condition: str) -> None:
     session = build_session(Settings(), api_key or None, condition)  # type: ignore[arg-type]
     state = TutorState()
-    session.tutor.start(state)
     st.session_state.update(session=session, state=state, last_turn=None,
                             config=(api_key, condition))
 
@@ -64,7 +63,8 @@ with st.sidebar:
         st.write(f"• {name} ({len(session.store.documents[name].pages)} pp.)")
 
     st.subheader("Session")
-    show_moves = st.toggle("Show discourse moves", help="Research view: the move tag behind each part of a turn.")
+    show_moves = st.toggle("Show discourse moves",
+                           help="Research view: the move annotation behind each part of a turn (Minimalist only).")
     st.download_button("Download session log (JSON)", use_container_width=True,
                        data=json.dumps({"condition": condition, "final_step": state.step,
                                         "concept_map": state.concept_map.to_dict(), "turns": state.log},
@@ -85,8 +85,8 @@ with map_col:
 
     with sel:
         with st.form("add_idea", clear_on_submit=True):
-            idea = st.text_input("Main idea (in your words)")
-            quote = st.text_area("Supporting quote (copied from the source)", height=80)
+            idea = st.text_input("Idea box", help="The main idea, in your own words")
+            quote = st.text_area("Quote box", height=80, help="The supporting quote, copied from the source")
             source = st.selectbox("Source", session.store.sources or ["(load a source first)"])
             if st.form_submit_button("Add to map") and idea and quote and session.store.sources:
                 result = check_quote(quote, session.store.documents, source)
@@ -123,10 +123,12 @@ with chat_col:
     st.subheader("Assistant")
     chat = st.container(height=560)
     with chat:
+        if not state.history:
+            st.caption("Say hello to the assistant to begin.")
         for msg in state.history:
             with st.chat_message(msg["role"]):
                 if msg["role"] == "assistant" and not show_moves:
-                    st.markdown(parse_turn(msg["content"]).text)
+                    st.markdown(parse_turn(msg["content"], None, session.tutor.annotated).text)
                 else:
                     st.markdown(msg["content"].replace("\n", "  \n"))
 

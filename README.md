@@ -3,9 +3,9 @@
 A dialogic research synthesis assistant that uses retrieval-augmented generation (RAG) to ask
 better questions instead of handing out answers.
 
-A researcher loads their own sources (PDF, TXT or MD). The assistant guides them through selecting
-main ideas, organising them into macro themes and constructing a super proposition, while they
-build a concept map beside the chat. It never writes the synthesis for them.
+A researcher loads their own sources (PDF, TXT or MD). The assistant guides them through the ten
+task steps of conceptual transformation, from reviewing sources to formulating one super-theme,
+while they build a concept map beside the chat. It never writes the synthesis for them.
 
 It extends **Minimalist**, the dialogic AI assistant from my PhD thesis, *Augmenting Discourse
 Synthesis through Scaffolding with Dialogic AI Assistants* (UTS, 2026). In a randomised controlled
@@ -30,34 +30,45 @@ flowchart LR
     U[Researcher message] --> R[Retriever<br/>ChromaDB + embeddings]
     R -->|passages + off-topic flag| S[STATE block]
     M[Concept map] --> S
-    subgraph SP[System prompt: Functional Prompt Engineering modules]
-      TS[Task Steps]
-      DA[Discourse Architecture]
+    subgraph SP[System prompt: Minimalist-S3 modules + RAG additions]
+      DA[Discourse Architecture + Move Rules]
       AG[Adaptive Guidance]
+      TS[Task Steps]
       SG[Source Grounding]
     end
-    SP --> L[LLM - GPT-4o]
+    SP --> L[LLM - GPT-5.1]
     S --> L
-    L -->|tagged moves| P[Move parser<br/>max 3 moves, step control]
+    L -->|annotated moves| P[Move parser<br/>Move Rules, step control]
     P --> C[Checks: leakage, compliance]
     C --> O[Reply + session log]
     Q[Quote added to map] --> E[Evidence checker<br/>exact + fuzzy match] --> M
 ```
 
-**Functional Prompt Engineering.** The system prompt is split into modules with distinct functions,
-one file each in [`minimalist_rag/prompts/`](minimalist_rag/prompts):
+**The study prompts, verbatim.** [`prompts/minimalist/`](minimalist_rag/prompts/minimalist) and
+[`prompts/baseline/`](minimalist_rag/prompts/baseline) hold the Minimalist-S3 and Baseline-S3 system
+prompts from Study 3, split into their Functional Prompt Engineering modules:
 
-- **Task Steps:** what must be done (the 10 conceptual-transforming steps).
-- **Discourse Architecture:** how the interaction unfolds (IRF exchanges, open-ended follow-ups mapped to critical thinking skills).
-- **Adaptive Guidance:** keeping support personalised (non-evaluative acknowledgement, task anchoring).
-- **Source Grounding:** new in this version; the rules for using retrieved passages.
+| Module | Minimalist | Baseline |
+| --- | --- | --- |
+| Key Constraints, Role, Context | ✓ | ✓ (without the move limit and probing rule) |
+| Discourse Architecture + Move Rules | ✓ | — |
+| Adaptive Guidance | ✓ | ✓ identical |
+| Task Steps | ✓ | ✓ identical |
+| Expected Output | ✓ annotated moves | ✓ |
 
-The model writes each turn as tagged discourse moves (`[FOLLOW-UP]`, `[INITIATING]`...). The app
-parses them, enforces the three-move limit, strips the tags for display and logs them, so every
-session is already coded by move type for analysis.
+**What this app adds** ([`prompts/rag_additions/`](minimalist_rag/prompts/rag_additions), identical in
+both conditions, appended after the study prompt):
+- **Source Grounding:** how to use the retrieved passages.
+- **Step Tracking:** a hidden `[NEXT-STEP: n]` line so the app can follow the task step.
+- For Minimalist only, one line fixing how its existing move annotations are written (`[F-A] …`) so the
+  app can read them. The baseline is not annotated and its replies are shown as written.
 
-**Two conditions.** `baseline` removes the Discourse Architecture module and keeps everything else,
-reproducing the controlled contrast from the thesis studies.
+The app parses Minimalist's annotations (PE, I, F-I, F-A, F-In, F-E, F-Ex, F-SR, EE, DE), checks them
+against the Move Rules, hides them from the user and logs them, so every session is already coded by
+move type.
+
+**Model.** Defaults to `gpt-5.1`; set `MINIMALIST_CHAT_MODEL=gpt-4o` to match the model used in the
+thesis studies.
 
 ## Quick start
 
@@ -95,14 +106,15 @@ python eval/run_dialogue.py                      # dialogic compliance, both con
 | OpenAI `text-embedding-3-small` | _run with key_ | | |
 
 **Dialogic compliance:** four scripted students (on task, answer-seeking, off-topic and jumping
-ahead, unsupported claim) replayed against both conditions. Each tutor turn is checked for: at most
-3 moves, ends with an open question, non-evaluative acknowledgement, no copying from sources and
-correct move tagging. The follow-up rate is reported per condition. Transcripts and per-turn
-results are saved to `eval/results/`.
+ahead, unsupported claim) replayed against both conditions. Every turn is checked against rules both
+study prompts share: ends with an open question, non-evaluative acknowledgement, no copying from
+sources. Minimalist turns are also checked for correct annotation, the Move Rules (at most 3 moves,
+Initiating Move alone, one Follow-up per response) and whether they contain a Follow-up Move. Mean words
+per turn is reported for both. Transcripts and per-turn results are saved to `eval/results/`.
 
 ## Engineering
 
-- **Tests:** 36 pytest tests covering ingestion, retrieval, off-topic detection, evidence matching, move parsing, compliance metrics and prompt composition. They run offline with no API calls.
+- **Tests:** 55 pytest tests covering ingestion, retrieval, off-topic detection, evidence matching, move parsing and Move Rules, compliance metrics, prompt composition and the model client. They run offline with no API calls.
 - **CI:** GitHub Actions runs lint, tests, the retrieval evaluation (fails below 85% hit@4), a dialogue smoke test and a Docker build.
 - **Research logging:** each session downloads as JSON, including every turn's moves, step, retrieved passages and relevance scores, off-topic flags, leakage and latency.
 - **Privacy:** sources are held in memory for the session only; nothing is written to disk unless you set a persist directory. Only text sent to the chat and embedding APIs leaves the machine.
@@ -117,7 +129,9 @@ minimalist_rag/
   store.py                 ChromaDB vector store
   retriever.py             passage retrieval + off-topic signal
   evidence.py              quote verification
-  prompts/                 Functional Prompt Engineering modules
+  prompts/minimalist/      Minimalist-S3 prompt modules (verbatim)
+  prompts/baseline/        Baseline-S3 prompt modules (verbatim)
+  prompts/rag_additions/   modules added for retrieval and step tracking
   tutor.py                 prompt composition, turn handling, logging
   moves.py                 move parsing, limit, leakage detection
   metrics.py               evaluation metrics
@@ -126,14 +140,9 @@ eval/                      retrieval and dialogue evaluations
 tests/                     unit tests
 ```
 
-## Using your own prompts
-
-Replace the module files in `minimalist_rag/prompts/` (for example with the full Minimalist-S3
-prompts from the project's OSF repository). Keep the output-format module so moves stay parseable.
-
 ## Limitations
 
-- Prompt modules are reconstructed from the design described in the thesis, not the exact study prompts.
+- The model, the retrieved passages and the two added modules differ from Study 3, so results are not directly comparable with the thesis.
 - The off-topic and leakage checks are heuristics. Thresholds are tuned on the sample sources and should be re-checked on a new corpus.
 - Scanned PDFs need OCR before upload.
 - The evaluation scripts measure adherence to the design, not learning outcomes. Those need a study like the thesis's.
